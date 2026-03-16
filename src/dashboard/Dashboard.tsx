@@ -5,6 +5,7 @@ import {
   Col,
   Divider,
   List,
+  Modal,
   Progress,
   Row,
   Space,
@@ -20,14 +21,29 @@ import {
   WalletOutlined,
   PieChartOutlined,
   SafetyCertificateOutlined,
-  StarOutlined,
-  FireOutlined,
-  CheckCircleOutlined,
-  CrownOutlined,
-  ThunderboltOutlined,
-  GiftOutlined,
 } from "@ant-design/icons";
 import { Layout } from "../layout/Layout";
+
+import sieteDiasAhorrando from "../assets/insignias/7_Dias_Ahorrando.png";
+import treintaDiasSinFallar from "../assets/insignias/30_Dias_Sin_Fallar.png";
+import cazadorDeGastosHormiga from "../assets/insignias/Cazador_de_Gastos_Hormiga.png";
+import cerditoFeliz from "../assets/insignias/Cerdito_Feliz.png";
+import compradorInteligente from "../assets/insignias/Comprador_Inteligente.png";
+import constanteComoTortuga from "../assets/insignias/Constante_como_Tortuga.png";
+import disciplinaFinanciera from "../assets/insignias/Disciplina_Financiera.png";
+import educacionAsegurada from "../assets/insignias/Educacion_Asegurada.png";
+import maestroDelAhorro from "../assets/insignias/Maestro_del_Ahorro.png";
+import metaCreada from "../assets/insignias/Meta_creada.png";
+import metaMillennial from "../assets/insignias/Meta_Millennial.png";
+import miPrimerAuto from "../assets/insignias/Mi_Primer_Auto.png";
+import planificador from "../assets/insignias/Planificador.png";
+import primerAhorro from "../assets/insignias/Primer_ahorro.png";
+import primerChequeoDeGastos from "../assets/insignias/Primer_chequeo_de_gastos.png";
+import primeraMetaAlcanzada from "../assets/insignias/Primera_Meta_Alcanzada.png";
+import rachaDe3Meses from "../assets/insignias/Racha_de_3_Meses.png";
+import usuarioVip from "../assets/insignias/Usuario_VIP.png";
+import viajeLogrado from "../assets/insignias/Viaje_Logrado.png";
+import visionFinanciera from "../assets/insignias/Vision_Financiera.png";
 
 const { Title, Text } = Typography;
 
@@ -37,7 +53,7 @@ type Movimiento = {
   categoria: string;
   descripcion: string;
   monto: number;
-  fecha: string; // ISO
+  fecha: string;
 };
 
 type Insignia = {
@@ -45,23 +61,226 @@ type Insignia = {
   nombre: string;
   descripcion: string;
   desbloqueada: boolean;
-  icono: React.ReactNode;
-  progreso?: number; // 0-100 (opcional)
+  imagen: string;
+  progreso: number;
 };
 
 function dinero(n: number) {
-  return n.toLocaleString("es-MX", { style: "currency", currency: "MXN" });
+  return n.toLocaleString("es-MX", {
+    style: "currency",
+    currency: "MXN",
+    minimumFractionDigits: 2,
+  });
 }
 
 function formatearFecha(iso: string) {
-  return new Date(iso).toLocaleString("es-MX");
+  return new Date(iso).toLocaleString("es-MX", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
 }
+
+const movimientosMock: Movimiento[] = [
+  {
+    id: "1",
+    tipo: "gasto",
+    categoria: "Comida",
+    descripcion: "Tacos y refresco",
+    monto: 120,
+    fecha: new Date().toISOString(),
+  },
+  {
+    id: "2",
+    tipo: "ingreso",
+    categoria: "Sueldo",
+    descripcion: "Pago quincenal",
+    monto: 4500,
+    fecha: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
+  },
+  {
+    id: "3",
+    tipo: "gasto",
+    categoria: "Transporte",
+    descripcion: "Uber",
+    monto: 85,
+    fecha: new Date(Date.now() - 1000 * 60 * 60 * 30).toISOString(),
+  },
+  {
+    id: "4",
+    tipo: "gasto",
+    categoria: "Suscripciones",
+    descripcion: "Streaming mensual",
+    monto: 199,
+    fecha: new Date(Date.now() - 1000 * 60 * 60 * 50).toISOString(),
+  },
+];
+
+const insigniasMock: Insignia[] = [
+  {
+    id: "1",
+    nombre: "Primer Ahorro",
+    descripcion: "Cuando el usuario registra su primer depósito.",
+    desbloqueada: true,
+    imagen: primerAhorro,
+    progreso: 100,
+  },
+  {
+    id: "2",
+    nombre: "Meta Creada",
+    descripcion: "Por crear su primera meta de ahorro.",
+    desbloqueada: true,
+    imagen: metaCreada,
+    progreso: 100,
+  },
+  {
+    id: "3",
+    nombre: "Primer chequeo de gastos",
+    descripcion: "Por su primera consulta financiera.",
+    desbloqueada: true,
+    imagen: primerChequeoDeGastos,
+    progreso: 100,
+  },
+  {
+    id: "4",
+    nombre: "Cerdito Feliz",
+    descripcion: "$5,000 acumulados.",
+    desbloqueada: true,
+    imagen: cerditoFeliz,
+    progreso: 100,
+  },
+  {
+    id: "5",
+    nombre: "Constante como Tortuga",
+    descripcion: "$10,000 acumulados.",
+    desbloqueada: true,
+    imagen: constanteComoTortuga,
+    progreso: 100,
+  },
+  {
+    id: "6",
+    nombre: "Visión Financiera",
+    descripcion: "$30,000 acumulados.",
+    desbloqueada: true,
+    imagen: visionFinanciera,
+    progreso: 100,
+  },
+  {
+    id: "7",
+    nombre: "Maestro del Ahorro",
+    descripcion: "$60,000 acumulados.",
+    desbloqueada: false,
+    imagen: maestroDelAhorro,
+    progreso: 62,
+  },
+  {
+    id: "8",
+    nombre: "Meta Millennial",
+    descripcion: "$100,000 acumulados.",
+    desbloqueada: false,
+    imagen: metaMillennial,
+    progreso: 35,
+  },
+  {
+    id: "9",
+    nombre: "7 Días Ahorrando",
+    descripcion: "Una semana completa ahorrando.",
+    desbloqueada: true,
+    imagen: sieteDiasAhorrando,
+    progreso: 100,
+  },
+  {
+    id: "10",
+    nombre: "30 Días Sin Fallar",
+    descripcion: "Un mes completo de constancia.",
+    desbloqueada: false,
+    imagen: treintaDiasSinFallar,
+    progreso: 24,
+  },
+  {
+    id: "11",
+    nombre: "Racha de 3 Meses",
+    descripcion: "Tres meses ahorrando sin fallar.",
+    desbloqueada: false,
+    imagen: rachaDe3Meses,
+    progreso: 40,
+  },
+  {
+    id: "12",
+    nombre: "Disciplina Financiera",
+    descripcion: "6 meses ahorrando seguido.",
+    desbloqueada: false,
+    imagen: disciplinaFinanciera,
+    progreso: 18,
+  },
+  {
+    id: "13",
+    nombre: "Usuario VIP",
+    descripcion: "1 año usando la app.",
+    desbloqueada: false,
+    imagen: usuarioVip,
+    progreso: 10,
+  },
+  {
+    id: "14",
+    nombre: "Primera Meta Alcanzada",
+    descripcion: "Cumple tu primera meta.",
+    desbloqueada: true,
+    imagen: primeraMetaAlcanzada,
+    progreso: 100,
+  },
+  {
+    id: "15",
+    nombre: "Viaje Logrado",
+    descripcion: "Meta de viaje alcanzada.",
+    desbloqueada: false,
+    imagen: viajeLogrado,
+    progreso: 55,
+  },
+  {
+    id: "16",
+    nombre: "Educación Asegurada",
+    descripcion: "Meta educativa completada.",
+    desbloqueada: false,
+    imagen: educacionAsegurada,
+    progreso: 30,
+  },
+  {
+    id: "17",
+    nombre: "Mi Primer Auto",
+    descripcion: "Meta para tu primer auto.",
+    desbloqueada: false,
+    imagen: miPrimerAuto,
+    progreso: 48,
+  },
+  {
+    id: "18",
+    nombre: "Cazador de Gastos Hormiga",
+    descripcion: "Reduce gastos pequeños.",
+    desbloqueada: false,
+    imagen: cazadorDeGastosHormiga,
+    progreso: 70,
+  },
+  {
+    id: "19",
+    nombre: "Comprador Inteligente",
+    descripcion: "Reduce gastos un 20%.",
+    desbloqueada: false,
+    imagen: compradorInteligente,
+    progreso: 52,
+  },
+  {
+    id: "20",
+    nombre: "Planificador",
+    descripcion: "Usa presupuestos mensuales.",
+    desbloqueada: false,
+    imagen: planificador,
+    progreso: 65,
+  },
+];
 
 function KpiCard(props: {
   titulo: string;
   valor: string;
-  etiqueta: string;
-  colorEtiqueta: "green" | "red" | "cyan" | "gold";
   icono: React.ReactNode;
   glow?: "primario" | "secundario" | "acento";
 }) {
@@ -75,21 +294,15 @@ function KpiCard(props: {
       : "";
 
   return (
-    <Card className="glass tarjeta-kpi tarjeta-compacta">
+    <Card className="glass tarjeta-kpi tarjeta-compacta kpi-card-hover">
       <Space
         align="start"
         style={{ width: "100%", justifyContent: "space-between" }}
       >
         <div className={`icono-kpi ${glowClass}`}>{props.icono}</div>
-
-        {/* Si en algún momento quieres volver a mostrar Tags, descomenta esto:
-        <Tag color={props.colorEtiqueta} className="etiqueta-pill">
-          {props.etiqueta}
-        </Tag>
-        */}
       </Space>
 
-      <div style={{ marginTop: 10 }}>
+      <div style={{ marginTop: 12 }}>
         <div className="texto-muted">{props.titulo}</div>
         <div className="kpi-valor">{props.valor}</div>
       </div>
@@ -101,137 +314,47 @@ function InsigniaItem({ item }: { item: Insignia }) {
   return (
     <Tooltip
       title={
-        <div style={{ maxWidth: 220 }}>
-          <div style={{ fontWeight: 800 }}>{item.nombre}</div>
-          <div style={{ opacity: 0.85 }}>{item.descripcion}</div>
-
-          {typeof item.progreso === "number" && !item.desbloqueada && (
-            <div style={{ marginTop: 8 }}>
-              <Progress
-                percent={Math.round(item.progreso)}
-                size="small"
-                showInfo={false}
-                strokeColor="#00d4ff"
-                trailColor="rgba(255,255,255,0.08)"
-              />
-            </div>
-          )}
+        <div style={{ maxWidth: 240 }}>
+          <div style={{ fontWeight: 800, marginBottom: 4 }}>{item.nombre}</div>
+          <div style={{ opacity: 0.85, marginBottom: 8 }}>{item.descripcion}</div>
+          <div style={{ fontSize: 12, marginBottom: 6 }}>
+            Progreso: {item.progreso}%
+          </div>
+          <Progress
+            percent={item.progreso}
+            showInfo={false}
+            strokeColor={item.desbloqueada ? "#10b981" : "#00d4ff"}
+            trailColor="rgba(255,255,255,0.08)"
+            size="small"
+          />
         </div>
       }
     >
       <div
-        className={`insignia ${
+        className={`insignia-dashboard ${
           item.desbloqueada ? "insignia-on" : "insignia-off"
         }`}
       >
-        <div className="insignia-icono">{item.icono}</div>
-        <div className="insignia-nombre">{item.nombre}</div>
+        <div className="insignia-dashboard-icono">
+          <img
+  src={item.imagen}
+  alt={item.nombre}
+  className={`insignia-dashboard-img ${
+    item.nombre === "Mi Primer Auto"
+      ? "img-auto-dashboard"
+      : "img-normal-dashboard"
+  }`}
+/>
+        </div>
       </div>
     </Tooltip>
   );
 }
 
 export function Dashboard() {
-  const [movimientos] = useState<Movimiento[]>([
-    {
-      id: "1",
-      tipo: "gasto",
-      categoria: "Comida",
-      descripcion: "Tacos y refresco",
-      monto: 120,
-      fecha: new Date().toISOString(),
-    },
-    {
-      id: "2",
-      tipo: "ingreso",
-      categoria: "Sueldo",
-      descripcion: "Pago quincenal",
-      monto: 4500,
-      fecha: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
-    },
-    {
-      id: "3",
-      tipo: "gasto",
-      categoria: "Transporte",
-      descripcion: "Uber",
-      monto: 85,
-      fecha: new Date(Date.now() - 1000 * 60 * 60 * 30).toISOString(),
-    },
-    {
-      id: "4",
-      tipo: "gasto",
-      categoria: "Suscripciones",
-      descripcion: "Streaming mensual",
-      monto: 199,
-      fecha: new Date(Date.now() - 1000 * 60 * 60 * 50).toISOString(),
-    },
-  ]);
-
-  // Insignias (mock por ahora)
-  const [insignias] = useState<Insignia[]>([
-    {
-      id: "i1",
-      nombre: "Primer paso",
-      descripcion: "Registra tu primer movimiento.",
-      desbloqueada: true,
-      icono: <StarOutlined />,
-    },
-    {
-      id: "i2",
-      nombre: "Ahorrista",
-      descripcion: "Ahorra $500 en el mes.",
-      desbloqueada: true,
-      icono: <SafetyCertificateOutlined />,
-    },
-    {
-      id: "i3",
-      nombre: "Sin gastos hormiga",
-      descripcion: "7 días sin compras pequeñas.",
-      desbloqueada: false,
-      progreso: 40,
-      icono: <CheckCircleOutlined />,
-    },
-    {
-      id: "i4",
-      nombre: "Modo fuego",
-      descripcion: "Registra 10 movimientos seguidos.",
-      desbloqueada: false,
-      progreso: 70,
-      icono: <FireOutlined />,
-    },
-    {
-      id: "i5",
-      nombre: "Presupuesto pro",
-      descripcion: "No exceder el presupuesto del mes.",
-      desbloqueada: false,
-      progreso: 55,
-      icono: <CrownOutlined />,
-    },
-    {
-      id: "i6",
-      nombre: "Racha",
-      descripcion: "Registra movimientos 5 días seguidos.",
-      desbloqueada: false,
-      progreso: 20,
-      icono: <ThunderboltOutlined />,
-    },
-    {
-      id: "i7",
-      nombre: "Meta alcanzada",
-      descripcion: "Cumple una meta de ahorro.",
-      desbloqueada: false,
-      progreso: 10,
-      icono: <TrophyOutlined />,
-    },
-    {
-      id: "i8",
-      nombre: "Recompensa",
-      descripcion: "Crea tu primera meta.",
-      desbloqueada: false,
-      progreso: 0,
-      icono: <GiftOutlined />,
-    },
-  ]);
+  const [modalInsignias, setModalInsignias] = useState(false);
+  const [movimientos] = useState<Movimiento[]>(movimientosMock);
+  const [insignias] = useState<Insignia[]>(insigniasMock);
 
   const resumen = useMemo(() => {
     const gastos = movimientos
@@ -265,10 +388,19 @@ export function Dashboard() {
     };
   }, [movimientos]);
 
+  const insigniasDesbloqueadas = useMemo(
+    () => insignias.filter((i) => i.desbloqueada),
+    [insignias]
+  );
+
+  const insigniasDestacadas = useMemo(
+    () => insigniasDesbloqueadas.slice(0, 4),
+    [insigniasDesbloqueadas]
+  );
+
   return (
     <Layout>
       <div className="dashboard-grid">
-        {/* HEADER */}
         <div className="dashboard-header">
           <div>
             <Title level={1} className="titulo-dashboard">
@@ -281,30 +413,29 @@ export function Dashboard() {
 
           <Tag
             color={resumen.balance >= 0 ? "cyan" : "red"}
-            className="etiqueta-pill"
+            className="etiqueta-pill etiqueta-balance"
           >
             {resumen.balance >= 0 ? "Balance estable" : "Balance en riesgo"}
           </Tag>
         </div>
 
-        {/* TOP: HERO + KPIs */}
-        <Row gutter={[14, 14]} className="fila-superior">
-          {/* HERO */}
+        <Row gutter={[16, 16]} className="fila-superior">
           <Col xs={24} lg={14}>
             <Card className="glass hero-fintech hero-alto">
               <div className="orbe orbe-1" />
               <div className="orbe orbe-2" />
 
-              <div style={{ position: "relative" }}>
-                <Title level={3} style={{ margin: 0, color: "#f5f5f5" }}>
+              <div className="hero-contenido">
+                <Title level={3} className="hero-titulo">
                   ¡Bienvenido de vuelta!
                 </Title>
-                <Text className="texto-muted">
+
+                <Text className="texto-muted hero-texto">
                   Hoy vas bien: revisa tus movimientos y ajusta tu presupuesto si
                   es necesario.
                 </Text>
 
-                <Space wrap style={{ marginTop: 12 }}>
+                <Space wrap style={{ marginTop: 14 }}>
                   <Button
                     size="middle"
                     className="btn-fintech btn-primario glow-primario"
@@ -330,17 +461,11 @@ export function Dashboard() {
                   </Button>
                 </Space>
 
-                <Divider
-                  style={{
-                    borderColor: "rgba(255,255,255,0.06)",
-                    margin: "10px 0",
-                  }}
-                />
+                <Divider className="divider-suave" />
 
-                {/* Meta y presupuesto */}
                 <Row gutter={[12, 12]}>
                   <Col xs={24} md={12}>
-                    <Card className="glass subcard tarjeta-compacta">
+                    <Card className="glass subcard tarjeta-compacta panel-resumen">
                       <Space
                         style={{
                           width: "100%",
@@ -351,9 +476,7 @@ export function Dashboard() {
                           <SafetyCertificateOutlined
                             style={{ color: "#10b981" }}
                           />
-                          <Text style={{ color: "#f5f5f5", fontWeight: 700 }}>
-                            Meta de ahorro
-                          </Text>
+                          <Text className="panel-titulo">Meta de ahorro</Text>
                         </Space>
                         <Text className="texto-muted">
                           {dinero(resumen.metaAhorro)}
@@ -376,7 +499,7 @@ export function Dashboard() {
                   </Col>
 
                   <Col xs={24} md={12}>
-                    <Card className="glass subcard tarjeta-compacta">
+                    <Card className="glass subcard tarjeta-compacta panel-resumen">
                       <Space
                         style={{
                           width: "100%",
@@ -385,9 +508,7 @@ export function Dashboard() {
                       >
                         <Space>
                           <PieChartOutlined style={{ color: "#f59e0b" }} />
-                          <Text style={{ color: "#f5f5f5", fontWeight: 700 }}>
-                            Presupuesto
-                          </Text>
+                          <Text className="panel-titulo">Presupuesto</Text>
                         </Space>
                         <Text className="texto-muted">
                           {dinero(resumen.presupuesto)}
@@ -413,14 +534,11 @@ export function Dashboard() {
             </Card>
           </Col>
 
-          {/* KPIs */}
           <Col xs={24} lg={10}>
             <div className="kpi-grid kpi-alto">
               <KpiCard
                 titulo="Gastos del mes"
                 valor={dinero(resumen.gastos)}
-                etiqueta="Salidas"
-                colorEtiqueta="red"
                 glow="primario"
                 icono={
                   <WalletOutlined style={{ color: "#ef4444", fontSize: 22 }} />
@@ -429,8 +547,6 @@ export function Dashboard() {
               <KpiCard
                 titulo="Ahorro del mes"
                 valor={dinero(resumen.ahorro)}
-                etiqueta="Positivo"
-                colorEtiqueta="green"
                 glow="acento"
                 icono={
                   <SafetyCertificateOutlined
@@ -441,8 +557,6 @@ export function Dashboard() {
               <KpiCard
                 titulo="Ingresos del mes"
                 valor={dinero(resumen.ingresos)}
-                etiqueta="Entradas"
-                colorEtiqueta="green"
                 glow="secundario"
                 icono={
                   <ArrowUpOutlined style={{ color: "#10b981", fontSize: 22 }} />
@@ -451,8 +565,6 @@ export function Dashboard() {
               <KpiCard
                 titulo="Balance"
                 valor={dinero(resumen.balance)}
-                etiqueta={resumen.balance >= 0 ? "Estable" : "En riesgo"}
-                colorEtiqueta={resumen.balance >= 0 ? "cyan" : "red"}
                 icono={
                   <WalletOutlined style={{ color: "#00d4ff", fontSize: 22 }} />
                 }
@@ -461,9 +573,7 @@ export function Dashboard() {
           </Col>
         </Row>
 
-        {/* BOTTOM: Movimientos izquierda + Insignias derecha */}
-        <Row gutter={[14, 14]} style={{ marginTop: 14 }}>
-          {/* MOVIMIENTOS */}
+        <Row gutter={[16, 16]} style={{ marginTop: 2 }}>
           <Col xs={24} lg={16}>
             <Card
               className="glass"
@@ -474,7 +584,9 @@ export function Dashboard() {
                 </Space>
               }
               extra={
-                <Text className="texto-muted">Últimos {movimientos.length}</Text>
+                <Text className="texto-muted">
+                  Últimos {movimientos.length}
+                </Text>
               }
               classNames={{ body: "card-body-sin-padding" }}
             >
@@ -490,19 +602,13 @@ export function Dashboard() {
                   }}
                   renderItem={(m) => {
                     const esGasto = m.tipo === "gasto";
+
                     return (
-                      <List.Item
-                        style={{
-                          borderColor: "rgba(255,255,255,0.06)",
-                          paddingLeft: 16,
-                          paddingRight: 16,
-                        }}
-                      >
+                      <List.Item className="movimiento-list-item">
                         <div className="item-movimiento">
                           <Tag
                             color={esGasto ? "red" : "green"}
-                            className="etiqueta-pill"
-                            style={{ marginTop: 2 }}
+                            className="etiqueta-pill etiqueta-movimiento"
                           >
                             {esGasto ? "Gasto" : "Ingreso"}
                           </Tag>
@@ -531,10 +637,9 @@ export function Dashboard() {
             </Card>
           </Col>
 
-          {/* INSIGNIAS */}
           <Col xs={24} lg={8}>
             <Card
-              className="glass"
+              className="glass insignias-dashboard-card"
               title={
                 <Space>
                   <TrophyOutlined />
@@ -542,30 +647,59 @@ export function Dashboard() {
                 </Space>
               }
               extra={
-                <Text className="texto-muted">
-                  {insignias.filter((i) => i.desbloqueada).length}/{insignias.length}
-                </Text>
+                <Button
+                  type="link"
+                  onClick={() => setModalInsignias(true)}
+                  style={{ color: "#00d4ff", paddingInline: 0 }}
+                >
+                  Ver todas
+                </Button>
               }
             >
-              <div className="insignias-grid">
-                {insignias.map((i) => (
+              <div className="insignias-grid-dashboard">
+                {insigniasDestacadas.map((i) => (
                   <InsigniaItem key={i.id} item={i} />
                 ))}
               </div>
 
-              <Divider
-                style={{
-                  borderColor: "rgba(255,255,255,0.06)",
-                  margin: "12px 0",
-                }}
-              />
+              <Divider className="divider-suave" />
 
-              <Text className="texto-muted" style={{ fontSize: 12 }}>
-                Tip: pasa el mouse sobre una insignia para ver el detalle.
+              <Text className="texto-muted texto-insignias-resumen">
+                Has desbloqueado {insigniasDesbloqueadas.length} de{" "}
+                {insignias.length} insignias.
               </Text>
             </Card>
           </Col>
         </Row>
+
+        <Modal
+          title={<span style={{ color: "#f5f5f5" }}>Todas tus insignias</span>}
+          open={modalInsignias}
+          onCancel={() => setModalInsignias(false)}
+          footer={null}
+          width={820}
+          styles={{
+            content: {
+              background: "rgba(20, 20, 20, 0.96)",
+              border: "1px solid rgba(255,255,255,0.10)",
+              backdropFilter: "blur(18px)",
+            },
+            header: {
+              background: "transparent",
+              borderBottom: "1px solid rgba(255,255,255,0.06)",
+            },
+            body: {
+              paddingTop: 18,
+              paddingBottom: 12,
+            },
+          }}
+        >
+          <div className="insignias-grid-dashboard">
+            {insignias.map((i) => (
+              <InsigniaItem key={i.id} item={i} />
+            ))}
+          </div>
+        </Modal>
       </div>
     </Layout>
   );
